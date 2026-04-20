@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | IMU-CET 2026 Platinum</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --card-bg: #161e2d;
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #4ade80;
+            --glass: rgba(56, 189, 248, 0.03);
+        }
+
+        body { 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1250px; margin: 0 auto; }
+
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin: 20px 0 40px 0;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo-area h1 { margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -1px; color: #fff; }
+        .logo-area span { color: var(--accent); }
+
+        .status-bar {
+            background: var(--glass);
+            border: 1px solid rgba(56, 189, 248, 0.1);
+            border-radius: 20px;
+            padding: 20px 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .status-item { border-left: 2px solid rgba(56, 189, 248, 0.2); padding-left: 15px; }
+        .status-label { font-size: 0.7rem; text-transform: uppercase; color: var(--text-dim); letter-spacing: 1.5px; display: block; margin-bottom: 5px; }
+        .status-value { font-size: 1rem; font-weight: 700; color: #fff; }
+        .tg-link { color: var(--accent); text-decoration: none; font-weight: 700; }
+
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); 
+            gap: 30px; 
+            padding-bottom: 50px;
+        }
+
+        .test-card { 
+            background: var(--card-bg); 
+            padding: 40px 30px; 
+            border-radius: 30px; 
+            border: 1px solid rgba(255,255,255,0.02);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .test-card:hover { 
+            transform: translateY(-10px); 
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .badge-container { display: flex; justify-content: center; gap: 8px; margin-bottom: 25px; }
+        .badge { font-size: 0.65rem; font-weight: 800; padding: 6px 14px; border-radius: 10px; text-transform: uppercase; }
+        .badge-live { background: rgba(56, 189, 248, 0.1); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.2); }
+        .badge-done { background: rgba(74, 222, 128, 0.1); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.2); display: none; }
+
+        h3 { font-size: 1.6rem; margin: 0 0 10px 0; font-weight: 800; color: #fff; }
+        .details { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 30px; }
+
+        .btn-start { 
+            display: block;
+            background: var(--accent); 
+            color: #0b0f1a; 
+            text-decoration: none; 
+            padding: 18px; 
+            border-radius: 18px; 
+            font-weight: 900;
+            transition: 0.3s;
+        }
+
+        .btn-start:hover { background: #fff; transform: scale(1.03); }
+
+        .logout-btn { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; padding: 10px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo-area"><h1>IMU-CET 2026 <span>PLATINUM</span></h1></div>
+        <a href="#" class="logout-btn" onclick="logout()">Logout Session</a>
+    </header>
+
+    <div class="status-bar">
+        <div class="status-item">
+            <span class="status-label">Enrolled Batch</span>
+            <span class="status-value">Platinum Elite Series</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Total Curriculum</span>
+            <span class="status-value">10 Full-Length Mocks</span>
+        </div>
+        <div class="status-item">
+            <span class="status-label">Support</span>
+            <a href="https://t.me/+tvxh3xUgRNM0NDhl" class="tg-link">Contact Admin</a>
+        </div>
+    </div>
+
+    <div class="grid" id="testGrid"></div>
+</div>
+
+<script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbx3kO-EoZ7P6UuXj1SCApyFfWJLQZqvKdEGy5qCY-gBo-b61t1yM2Ret_4QRF3bHzFd_g/exec"; 
+    const studentKey = localStorage.getItem('my_registered_key');
+
+    // Security Check (Heartbeat)
+    async function checkSecurity() {
+        if (localStorage.getItem('student_paid_access') !== 'TRUE' || !studentKey) {
+            window.location.href = "index.html";
+            return;
+        }
+        try {
+            const response = await fetch(`${scriptURL}?key=${encodeURIComponent(studentKey)}&action=checkStatus`);
+            const status = await response.text();
+            
+            // Immediately kick out if Admin changed status in Sheet
+            if (status === "SUSPENDED" || status === "EXPIRED") {
+                alert("🚨 SESSION EXPIRED: Access has been revoked by Admin.");
+                logout();
+            }
+        } catch (e) { console.log("Security background check active..."); }
+    }
+
+    function generateTests() {
+        const grid = document.getElementById('testGrid');
+        for (let i = 1; i <= 10; i++) {
+            const testId = `mock${i}`;
+            const card = `
+                <div class="test-card">
+                    <div class="badge-container">
+                        <span class="badge badge-live">Live Now</span>
+                        <span class="badge badge-done" id="done-${testId}">✓ Attempted</span>
+                    </div>
+                    <h3>Mock Test ${i < 10 ? '0' + i : i}</h3>
+                    <p class="details">Full Syllabus • 200 Questions<br>Standard IMU-CET Level</p>
+                    <a href="test${i}.html" class="btn-start" onclick="trackAttempt('${testId}')">Start Examination</a>
+                </div>
+            `;
+            grid.innerHTML += card;
+        }
+    }
+
+    function trackAttempt(testId) {
+        let attempts = localStorage.getItem('attempts_' + testId) || 0;
+        localStorage.setItem('attempts_' + testId, parseInt(attempts) + 1);
+    }
+
+    function loadStats() {
+        for (let i = 1; i <= 10; i++) {
+            const count = localStorage.getItem('attempts_mock' + i) || 0;
+            if (count > 0) {
+                const badge = document.getElementById('done-mock' + i);
+                if(badge) badge.style.display = 'inline-block';
+            }
+        }
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    // MAIN EXECUTION
+    window.onload = () => {
+        checkSecurity(); 
+        generateTests();
+        loadStats();
+
+        // Check Every 30 Seconds for Admin Suspension
+        setInterval(checkSecurity, 30000); 
+    };
+</script>
+
+</body>
+</html>

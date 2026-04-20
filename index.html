@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | IMU-CET 2026 Platinum</title>
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --card-bg: rgba(20, 27, 45, 0.7);
+            --accent: #38bdf8;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body { 
+            background-color: var(--bg); 
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.1) 0, transparent 40%),
+                radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.1) 0, transparent 40%);
+            color: var(--text-main); 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0;
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(20px);
+            padding: 50px 40px; 
+            border-radius: 32px; 
+            text-align: center; 
+            width: 100%; 
+            max-width: 440px; 
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(74, 222, 128, 0.08);
+            color: #4ade80;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 10px #4ade80; }
+
+        h2 { 
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin: 0 0 15px 0;
+            color: #fff;
+        }
+
+        .desc { 
+            color: var(--text-dim); 
+            font-size: 0.95rem; 
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            border-radius: 16px; 
+            border: 1px solid rgba(255,255,255,0.05); 
+            background: rgba(10, 15, 26, 0.8); 
+            color: white; 
+            box-sizing: border-box; 
+            text-align: center; 
+            font-size: 1.2rem; 
+            letter-spacing: 4px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        input:focus { 
+            outline: none; 
+            border-color: var(--accent); 
+            background: rgba(10, 15, 26, 1);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+        }
+
+        .btn-access { 
+            background: var(--accent); 
+            color: #0b0f1a; 
+            border: none; 
+            padding: 20px; 
+            border-radius: 16px; 
+            font-weight: 900; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 1.1rem; 
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-access:hover { 
+            transform: translateY(-2px);
+            background: #fff;
+            box-shadow: 0 15px 30px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn-access:disabled { opacity: 0.5; cursor: wait; }
+
+        .error { color: #fb7185; font-size: 0.9rem; margin-top: 20px; display: none; font-weight: 600; }
+
+        .admin-link {
+            display: block;
+            margin-top: 30px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.8;
+            transition: 0.3s;
+        }
+
+        .admin-link:hover { opacity: 1; text-decoration: underline; }
+
+        .secure-note {
+            margin-top: 40px;
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.2);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="status-badge"><div class="dot"></div> System Online</div>
+    <h2>MOCK & SAIL</h2>
+    <p class="desc">Enter your unique access key to unlock the 2026 Platinum Series.</p>
+    
+    <input type="text" id="accessKey" placeholder="SAIL-XXXX-XXXX" autocomplete="off">
+    <button id="mainBtn" class="btn-access" onclick="checkKey()">Access Portal</button>
+    
+    <div id="errorMsg" class="error"></div>
+
+    <a href="https://t.me/YOUR_TG_LINK" class="admin-link">Get Access Key • Contact Admin</a>
+    
+    <p class="secure-note">End-to-End Encrypted Portal</p>
+</div>
+
+<script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbx3kO-EoZ7P6UuXj1SCApyFfWJLQZqvKdEGy5qCY-gBo-b61t1yM2Ret_4QRF3bHzFd_g/exec"; 
+
+    async function checkKey() {
+        const inputField = document.getElementById('accessKey');
+        const input = inputField.value.trim().toUpperCase();
+        const btn = document.getElementById('mainBtn');
+        const error = document.getElementById('errorMsg');
+
+        if (!input) return;
+
+        error.style.display = 'none';
+        btn.innerText = "AUTHENTICATING...";
+        btn.disabled = true;
+
+        try {
+            const response = await fetch(`${scriptURL}?key=${encodeURIComponent(input)}`);
+            const result = await response.text();
+
+            if (result === "SUCCESS") {
+                localStorage.setItem('student_paid_access', 'TRUE');
+                localStorage.setItem('my_registered_key', input); 
+                window.location.href = "dashboard.html";
+            } else if (result === "ALREADY_USED") {
+                error.innerText = "❌ KEY EXPIRED: Already used on another device.";
+                error.style.display = 'block';
+            } else {
+                error.innerText = "❌ ACCESS DENIED: Invalid or suspended key.";
+                error.style.display = 'block';
+            }
+        } catch (e) {
+            error.innerText = "❌ CONNECTION ERROR: Please try again.";
+            error.style.display = 'block';
+        }
+
+        btn.innerText = "Access Portal";
+        btn.disabled = false;
+    }
+
+    // Direct redirect if already logged in
+    if(localStorage.getItem('student_paid_access') === 'TRUE') {
+        window.location.href = "dashboard.html";
+    }
+</script>
+
+</body>
+</html>
